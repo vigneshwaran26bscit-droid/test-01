@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -30,6 +32,7 @@ import com.distriba.app.ui.screens.AuthScreen
 import com.distriba.app.ui.screens.DisastersScreen
 import com.distriba.app.ui.screens.HomeScreen
 import com.distriba.app.ui.screens.OnboardingScreen
+import com.distriba.app.ui.screens.PreparednessGuideScreen
 import com.distriba.app.ui.screens.ProfileScreen
 import com.distriba.app.ui.screens.SplashScreen
 import com.distriba.app.ui.theme.DistribaTheme
@@ -79,20 +82,35 @@ private fun DistribaRoot(
     onLogout: () -> Unit
 ) {
     var selected by remember { mutableStateOf(DistribaDestination.HOME) }
+    var showGuide by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             DistribaTopBar(
-                title = if (selected == DistribaDestination.HOME) "Distriba" else selected.label,
-                subtitle = if (selected == DistribaDestination.HOME) "Learn, Prepare, Respond" else null
+                title = when {
+                    showGuide -> "Preparedness Guide"
+                    selected == DistribaDestination.HOME -> "Distriba"
+                    else -> selected.label
+                },
+                subtitle = if (!showGuide && selected == DistribaDestination.HOME) "Learn, Prepare, Respond" else null,
+                navigationIcon = {
+                    if (showGuide) {
+                        IconButton(onClick = { showGuide = false }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
+                    }
+                }
             )
         },
         bottomBar = {
             NavigationBar {
                 DistribaDestination.entries.forEach { destination ->
                     NavigationBarItem(
-                        selected = selected == destination,
-                        onClick = { selected = destination },
+                        selected = !showGuide && selected == destination,
+                        onClick = {
+                            showGuide = false
+                            selected = destination
+                        },
                         icon = { Icon(destination.icon, contentDescription = destination.label) },
                         label = { Text(destination.label) }
                     )
@@ -105,23 +123,28 @@ private fun DistribaRoot(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            when (selected) {
-                DistribaDestination.HOME -> HomeScreen(
-                    userName = session.name.substringBefore(" "),
-                    onViewAlerts = { selected = DistribaDestination.ALERTS },
-                    onViewSupplies = { selected = DistribaDestination.SUPPLIES },
-                    onViewCenters = { selected = DistribaDestination.CENTERS }
-                )
-                DistribaDestination.ALERTS -> DisastersScreen()
-                DistribaDestination.PROFILE -> ProfileScreen(
-                    session = session,
-                    onLogout = onLogout
-                )
-                else -> EmptyStateView(
-                    icon = Icons.Filled.Build,
-                    title = "${selected.label} Module",
-                    description = "Ready to be built in the next step."
-                )
+            if (showGuide) {
+                PreparednessGuideScreen()
+            } else {
+                when (selected) {
+                    DistribaDestination.HOME -> HomeScreen(
+                        userName = session.name.substringBefore(" "),
+                        onViewAlerts = { selected = DistribaDestination.ALERTS },
+                        onViewSupplies = { selected = DistribaDestination.SUPPLIES },
+                        onViewCenters = { selected = DistribaDestination.CENTERS },
+                        onOpenGuide = { showGuide = true }
+                    )
+                    DistribaDestination.ALERTS -> DisastersScreen()
+                    DistribaDestination.PROFILE -> ProfileScreen(
+                        session = session,
+                        onLogout = onLogout
+                    )
+                    else -> EmptyStateView(
+                        icon = Icons.Filled.Build,
+                        title = "${selected.label} Module",
+                        description = "Ready to be built in the next step."
+                    )
+                }
             }
         }
     }

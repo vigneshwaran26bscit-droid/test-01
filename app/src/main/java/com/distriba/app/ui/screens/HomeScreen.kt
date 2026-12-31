@@ -69,6 +69,7 @@ fun HomeScreen(
     onViewAlerts: () -> Unit = {},
     onViewSupplies: () -> Unit = {},
     onViewCenters: () -> Unit = {},
+    onOpenGuide: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val metrics = SampleData.metrics
@@ -103,12 +104,13 @@ fun HomeScreen(
 
         // 3. Disaster Preparedness Card
         item {
-            SectionHeader(title = "Disaster Preparedness")
+            SectionHeader(title = "Disaster Preparedness", actionLabel = "Open Guide", onActionClick = onOpenGuide)
             Spacer(modifier = Modifier.height(6.dp))
             PreparednessCard(
                 score = metrics.preparednessScore,
                 completedModules = metrics.completedModules,
-                totalModules = metrics.totalModules
+                totalModules = metrics.totalModules,
+                onClick = onOpenGuide
             )
         }
 
@@ -215,8 +217,8 @@ private fun WelcomeBanner(userName: String, activeAlerts: Int, openCenters: Int)
 }
 
 @Composable
-private fun PreparednessCard(score: Int, completedModules: Int, totalModules: Int) {
-    DistribaCard(modifier = Modifier.fillMaxWidth()) {
+private fun PreparednessCard(score: Int, completedModules: Int, totalModules: Int, onClick: () -> Unit) {
+    DistribaCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
