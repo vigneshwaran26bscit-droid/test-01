@@ -12,13 +12,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val LightColors = lightColorScheme(
-    primary = TealPrimary,
+    primary = BrandBlue,
     onPrimary = Color.White,
-    primaryContainer = TealPrimaryContainer,
-    onPrimaryContainer = TealOnPrimaryContainer,
-    secondary = SlateSecondary,
+    primaryContainer = BrandBlueSoft,
+    onPrimaryContainer = BrandBlueDark,
+    secondary = BrandBlueBright,
     onSecondary = Color.White,
-    secondaryContainer = SlateSecondaryContainer,
+    secondaryContainer = BrandBlueTint,
+    onSecondaryContainer = BrandBlueDark,
     error = EmergencyRed,
     errorContainer = EmergencyRedContainer,
     background = LightBackground,
@@ -26,15 +27,17 @@ private val LightColors = lightColorScheme(
     surface = LightSurface,
     onSurface = LightOnSurface,
     surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = LightOnSurfaceMuted
+    onSurfaceVariant = LightOnSurfaceMuted,
+    outlineVariant = LightOutline
 )
 
 private val DarkColors = darkColorScheme(
     primary = DarkPrimary,
-    onPrimary = Color(0xFF00363B),
+    onPrimary = Color(0xFF002F5C),
     primaryContainer = DarkPrimaryContainer,
-    onPrimaryContainer = TealPrimaryContainer,
-    secondary = SlateSecondaryContainer,
+    onPrimaryContainer = BrandBlueSoft,
+    secondary = BrandBlueBright,
+    onSecondary = Color.White,
     error = Color(0xFFFFB4AB),
     errorContainer = Color(0xFF93000A),
     background = DarkBackground,
@@ -42,7 +45,8 @@ private val DarkColors = darkColorScheme(
     surface = DarkSurface,
     onSurface = DarkOnSurface,
     surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = DarkOnSurfaceMuted
+    onSurfaceVariant = DarkOnSurfaceMuted,
+    outlineVariant = DarkOutline
 )
 
 @Composable

@@ -70,7 +70,8 @@ private fun DistribaRoot() {
             when (selected) {
                 DistribaDestination.HOME -> HomeScreen(
                     onViewAlerts = { selected = DistribaDestination.ALERTS },
-                    onViewSupplies = { selected = DistribaDestination.SUPPLIES }
+                    onViewSupplies = { selected = DistribaDestination.SUPPLIES },
+                    onViewCenters = { selected = DistribaDestination.CENTERS }
                 )
                 else -> EmptyStateView(
                     icon = Icons.Filled.Build,

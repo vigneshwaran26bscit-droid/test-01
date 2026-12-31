@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="distriba_primary">#0B6E75</color>
+    <color name="distriba_primary">#1565C0</color>
+    <color name="distriba_primary_light">#E3F2FD</color>
     <color name="distriba_emergency">#C62828</color>
     <color name="distriba_warning">#E65100</color>
-    <color name="distriba_surface">#F7FAFC</color>
+    <color name="distriba_background">#F4F6F9</color>
+    <color name="distriba_surface">#FFFFFF</color>
 </resources>
