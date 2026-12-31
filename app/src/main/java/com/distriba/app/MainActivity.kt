@@ -22,15 +22,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.distriba.app.data.model.UserSession
 import com.distriba.app.ui.components.DistribaTopBar
 import com.distriba.app.ui.components.EmptyStateView
 import com.distriba.app.ui.navigation.DistribaDestination
+import com.distriba.app.ui.screens.AuthScreen
 import com.distriba.app.ui.screens.HomeScreen
 import com.distriba.app.ui.screens.OnboardingScreen
+import com.distriba.app.ui.screens.ProfileScreen
 import com.distriba.app.ui.screens.SplashScreen
 import com.distriba.app.ui.theme.DistribaTheme
 
-private enum class AppStage { SPLASH, ONBOARDING, MAIN }
+private enum class AppStage { SPLASH, ONBOARDING, AUTH, MAIN }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,6 +42,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             DistribaTheme {
                 var stage by remember { mutableStateOf(AppStage.SPLASH) }
+                var session by remember { mutableStateOf<UserSession?>(null) }
+
                 Crossfade(
                     targetState = stage,
                     animationSpec = tween(durationMillis = 400),
@@ -46,8 +51,20 @@ class MainActivity : ComponentActivity() {
                 ) { current ->
                     when (current) {
                         AppStage.SPLASH -> SplashScreen(onFinished = { stage = AppStage.ONBOARDING })
-                        AppStage.ONBOARDING -> OnboardingScreen(onFinished = { stage = AppStage.MAIN })
-                        AppStage.MAIN -> DistribaRoot()
+                        AppStage.ONBOARDING -> OnboardingScreen(onFinished = { stage = AppStage.AUTH })
+                        AppStage.AUTH -> AuthScreen(
+                            onAuthenticated = { user ->
+                                session = user
+                                stage = AppStage.MAIN
+                            }
+                        )
+                        AppStage.MAIN -> DistribaRoot(
+                            session = session ?: UserSession("Guest Responder", "guest@distriba.local", true),
+                            onLogout = {
+                                session = null
+                                stage = AppStage.AUTH
+                            }
+                        )
                     }
                 }
             }
@@ -56,7 +73,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun DistribaRoot() {
+private fun DistribaRoot(
+    session: UserSession,
+    onLogout: () -> Unit
+) {
     var selected by remember { mutableStateOf(DistribaDestination.HOME) }
 
     Scaffold(
@@ -89,6 +109,10 @@ private fun DistribaRoot() {
                     onViewAlerts = { selected = DistribaDestination.ALERTS },
                     onViewSupplies = { selected = DistribaDestination.SUPPLIES },
                     onViewCenters = { selected = DistribaDestination.CENTERS }
+                )
+                DistribaDestination.PROFILE -> ProfileScreen(
+                    session = session,
+                    onLogout = onLogout
                 )
                 else -> EmptyStateView(
                     icon = Icons.Filled.Build,
