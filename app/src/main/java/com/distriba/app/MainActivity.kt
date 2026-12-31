@@ -33,6 +33,7 @@ import com.distriba.app.ui.screens.ActivitiesScreen
 import com.distriba.app.ui.screens.AuthScreen
 import com.distriba.app.ui.screens.DisastersScreen
 import com.distriba.app.ui.screens.DistributionStepsScreen
+import com.distriba.app.ui.screens.EmergencyContactsScreen
 import com.distriba.app.ui.screens.EmergencyKitScreen
 import com.distriba.app.ui.screens.HomeScreen
 import com.distriba.app.ui.screens.OnboardingScreen
@@ -181,6 +182,7 @@ private fun DistribaRoot(
                     DistribaDestination.SUPPLIES -> ReliefLearningScreen(
                         onOpenSteps = { showSteps = true }
                     )
+                    DistribaDestination.CENTERS -> EmergencyContactsScreen()
                     DistribaDestination.PROFILE -> ProfileScreen(
                         session = session,
                         onLogout = onLogout,
