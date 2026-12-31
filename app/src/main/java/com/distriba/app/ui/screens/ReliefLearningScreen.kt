@@ -127,6 +127,7 @@ private val reliefLessons = listOf(
 
 @Composable
 fun ReliefLearningScreen(
+    onOpenSteps: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val completed = remember {
@@ -187,6 +188,20 @@ fun ReliefLearningScreen(
                         trackColor = BrandBlueSoft,
                         strokeCap = StrokeCap.Round
                     )
+                    Button(
+                        onClick = onOpenSteps,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = BrandBlueSoft,
+                            contentColor = BrandBlue
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "Open Step-by-Step Distribution Guide",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+                        )
+                    }
                 }
             }
         }
