@@ -44,6 +44,7 @@ fun ProfileScreen(
     session: UserSession,
     onLogout: () -> Unit,
     onOpenProgress: () -> Unit = {},
+    onOpenAchievements: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -109,6 +110,23 @@ fun ProfileScreen(
         ) {
             Text(
                 text = "View Progress Dashboard",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+            )
+        }
+
+        Button(
+            onClick = onOpenAchievements,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = BrandBlueSoft,
+                contentColor = BrandBlue
+            )
+        ) {
+            Text(
+                text = "Achievements & Certificates",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
             )
         }

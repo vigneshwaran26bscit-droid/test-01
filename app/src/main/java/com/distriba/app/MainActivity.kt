@@ -28,6 +28,7 @@ import com.distriba.app.data.model.UserSession
 import com.distriba.app.ui.components.DistribaTopBar
 import com.distriba.app.ui.components.EmptyStateView
 import com.distriba.app.ui.navigation.DistribaDestination
+import com.distriba.app.ui.screens.AchievementsScreen
 import com.distriba.app.ui.screens.ActivitiesScreen
 import com.distriba.app.ui.screens.AuthScreen
 import com.distriba.app.ui.screens.DisastersScreen
@@ -94,8 +95,9 @@ private fun DistribaRoot(
     var showQuiz by remember { mutableStateOf(false) }
     var showActivities by remember { mutableStateOf(false) }
     var showProgress by remember { mutableStateOf(false) }
+    var showAchievements by remember { mutableStateOf(false) }
 
-    val inSubScreen = showGuide || showKit || showSteps || showQuiz || showActivities || showProgress
+    val inSubScreen = showGuide || showKit || showSteps || showQuiz || showActivities || showProgress || showAchievements
 
     Scaffold(
         topBar = {
@@ -107,6 +109,7 @@ private fun DistribaRoot(
                     showQuiz -> "Safety Quiz"
                     showActivities -> "Activities"
                     showProgress -> "Progress Dashboard"
+                    showAchievements -> "Achievements"
                     selected == DistribaDestination.HOME -> "Distriba"
                     else -> selected.label
                 },
@@ -120,6 +123,7 @@ private fun DistribaRoot(
                             showQuiz = false
                             showActivities = false
                             showProgress = false
+                            showAchievements = false
                         }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
@@ -139,6 +143,7 @@ private fun DistribaRoot(
                             showQuiz = false
                             showActivities = false
                             showProgress = false
+                            showAchievements = false
                             selected = destination
                         },
                         icon = { Icon(destination.icon, contentDescription = destination.label) },
@@ -160,6 +165,7 @@ private fun DistribaRoot(
                 showQuiz -> QuizScreen()
                 showActivities -> ActivitiesScreen()
                 showProgress -> ProgressDashboardScreen()
+                showAchievements -> AchievementsScreen(userName = session.name)
                 else -> when (selected) {
                     DistribaDestination.HOME -> HomeScreen(
                         userName = session.name.substringBefore(" "),
@@ -178,7 +184,8 @@ private fun DistribaRoot(
                     DistribaDestination.PROFILE -> ProfileScreen(
                         session = session,
                         onLogout = onLogout,
-                        onOpenProgress = { showProgress = true }
+                        onOpenProgress = { showProgress = true },
+                        onOpenAchievements = { showAchievements = true }
                     )
                     else -> EmptyStateView(
                         icon = Icons.Filled.Build,
