@@ -30,6 +30,7 @@ import com.distriba.app.ui.components.EmptyStateView
 import com.distriba.app.ui.navigation.DistribaDestination
 import com.distriba.app.ui.screens.AuthScreen
 import com.distriba.app.ui.screens.DisastersScreen
+import com.distriba.app.ui.screens.EmergencyKitScreen
 import com.distriba.app.ui.screens.HomeScreen
 import com.distriba.app.ui.screens.OnboardingScreen
 import com.distriba.app.ui.screens.PreparednessGuideScreen
@@ -83,19 +84,26 @@ private fun DistribaRoot(
 ) {
     var selected by remember { mutableStateOf(DistribaDestination.HOME) }
     var showGuide by remember { mutableStateOf(false) }
+    var showKit by remember { mutableStateOf(false) }
+
+    val inSubScreen = showGuide || showKit
 
     Scaffold(
         topBar = {
             DistribaTopBar(
                 title = when {
                     showGuide -> "Preparedness Guide"
+                    showKit -> "Emergency Kit"
                     selected == DistribaDestination.HOME -> "Distriba"
                     else -> selected.label
                 },
-                subtitle = if (!showGuide && selected == DistribaDestination.HOME) "Learn, Prepare, Respond" else null,
+                subtitle = if (!inSubScreen && selected == DistribaDestination.HOME) "Learn, Prepare, Respond" else null,
                 navigationIcon = {
-                    if (showGuide) {
-                        IconButton(onClick = { showGuide = false }) {
+                    if (inSubScreen) {
+                        IconButton(onClick = {
+                            showGuide = false
+                            showKit = false
+                        }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     }
@@ -106,9 +114,10 @@ private fun DistribaRoot(
             NavigationBar {
                 DistribaDestination.entries.forEach { destination ->
                     NavigationBarItem(
-                        selected = !showGuide && selected == destination,
+                        selected = !inSubScreen && selected == destination,
                         onClick = {
                             showGuide = false
+                            showKit = false
                             selected = destination
                         },
                         icon = { Icon(destination.icon, contentDescription = destination.label) },
@@ -123,16 +132,17 @@ private fun DistribaRoot(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            if (showGuide) {
-                PreparednessGuideScreen()
-            } else {
-                when (selected) {
+            when {
+                showGuide -> PreparednessGuideScreen()
+                showKit -> EmergencyKitScreen()
+                else -> when (selected) {
                     DistribaDestination.HOME -> HomeScreen(
                         userName = session.name.substringBefore(" "),
                         onViewAlerts = { selected = DistribaDestination.ALERTS },
                         onViewSupplies = { selected = DistribaDestination.SUPPLIES },
                         onViewCenters = { selected = DistribaDestination.CENTERS },
-                        onOpenGuide = { showGuide = true }
+                        onOpenGuide = { showGuide = true },
+                        onOpenKit = { showKit = true }
                     )
                     DistribaDestination.ALERTS -> DisastersScreen()
                     DistribaDestination.PROFILE -> ProfileScreen(
