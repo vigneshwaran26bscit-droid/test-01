@@ -27,6 +27,7 @@ import com.distriba.app.ui.components.DistribaTopBar
 import com.distriba.app.ui.components.EmptyStateView
 import com.distriba.app.ui.navigation.DistribaDestination
 import com.distriba.app.ui.screens.AuthScreen
+import com.distriba.app.ui.screens.DisastersScreen
 import com.distriba.app.ui.screens.HomeScreen
 import com.distriba.app.ui.screens.OnboardingScreen
 import com.distriba.app.ui.screens.ProfileScreen
@@ -111,6 +112,7 @@ private fun DistribaRoot(
                     onViewSupplies = { selected = DistribaDestination.SUPPLIES },
                     onViewCenters = { selected = DistribaDestination.CENTERS }
                 )
+                DistribaDestination.ALERTS -> DisastersScreen()
                 DistribaDestination.PROFILE -> ProfileScreen(
                     session = session,
                     onLogout = onLogout

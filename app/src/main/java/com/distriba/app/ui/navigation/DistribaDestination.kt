@@ -14,7 +14,7 @@ enum class DistribaDestination(
     val icon: ImageVector
 ) {
     HOME("home", "Home", Icons.Filled.Home),
-    ALERTS("alerts", "Alerts", Icons.Filled.NotificationsActive),
+    ALERTS("alerts", "Disasters", Icons.Filled.NotificationsActive),
     SUPPLIES("supplies", "Supplies", Icons.Filled.Inventory2),
     CENTERS("centers", "Centers", Icons.Filled.LocationOn),
     PROFILE("profile", "Profile", Icons.Filled.Person)
