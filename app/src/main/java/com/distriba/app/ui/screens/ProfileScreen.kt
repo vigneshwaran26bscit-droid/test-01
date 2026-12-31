@@ -43,6 +43,7 @@ import com.distriba.app.ui.theme.SafeGreenContainer
 fun ProfileScreen(
     session: UserSession,
     onLogout: () -> Unit,
+    onOpenProgress: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -93,6 +94,23 @@ fun ProfileScreen(
                 ProfileInfoRow(Icons.Filled.VerifiedUser, "Role", if (session.isGuest) "Guest Responder" else "Community Member")
                 ProfileInfoRow(Icons.Filled.Email, "Contact", session.email)
             }
+        }
+
+        Button(
+            onClick = onOpenProgress,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = BrandBlue,
+                contentColor = Color.White
+            )
+        ) {
+            Text(
+                text = "View Progress Dashboard",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+            )
         }
 
         Spacer(modifier = Modifier.weight(1f))

@@ -48,8 +48,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.distriba.app.data.repository.ProgressStore
 import com.distriba.app.ui.components.DistribaCard
 import com.distriba.app.ui.components.StatusChip
 import com.distriba.app.ui.theme.BrandBlue
@@ -130,6 +132,7 @@ fun ReliefLearningScreen(
     onOpenSteps: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val completed = remember {
         mutableStateMapOf<String, Boolean>().apply { put("importance", true) }
     }
@@ -282,7 +285,11 @@ fun ReliefLearningScreen(
                         )
 
                         Button(
-                            onClick = { completed[lesson.id] = !isDone },
+                            onClick = {
+                                completed[lesson.id] = !isDone
+                                val count = reliefLessons.count { completed[it.id] == true }
+                                ProgressStore.saveLessonsProgress(context, count, reliefLessons.size)
+                            },
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (isDone) SafeGreenContainer else BrandBlue,

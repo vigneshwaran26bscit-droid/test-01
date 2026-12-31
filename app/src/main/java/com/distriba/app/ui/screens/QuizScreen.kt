@@ -45,9 +45,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.distriba.app.data.repository.ProgressStore
 import com.distriba.app.ui.components.DistribaCard
 import com.distriba.app.ui.components.IconBadge
 import com.distriba.app.ui.components.StatusChip
@@ -131,6 +133,7 @@ private val quizQuestions = listOf(
 fun QuizScreen(
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     var currentIndex by remember { mutableIntStateOf(0) }
     val answers = remember { mutableStateMapOf<Int, Int>() }
     var showResults by remember { mutableStateOf(false) }
@@ -317,7 +320,12 @@ fun QuizScreen(
                 item {
                     Button(
                         onClick = {
-                            if (isLast) showResults = true else currentIndex++
+                            if (isLast) {
+                                ProgressStore.saveQuizResult(context, (score * 100) / total)
+                                showResults = true
+                            } else {
+                                currentIndex++
+                            }
                         },
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = BrandBlue, contentColor = Color.White),
