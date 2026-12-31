@@ -35,6 +35,7 @@ import com.distriba.app.ui.screens.HomeScreen
 import com.distriba.app.ui.screens.OnboardingScreen
 import com.distriba.app.ui.screens.PreparednessGuideScreen
 import com.distriba.app.ui.screens.ProfileScreen
+import com.distriba.app.ui.screens.ReliefLearningScreen
 import com.distriba.app.ui.screens.SplashScreen
 import com.distriba.app.ui.theme.DistribaTheme
 
@@ -145,6 +146,7 @@ private fun DistribaRoot(
                         onOpenKit = { showKit = true }
                     )
                     DistribaDestination.ALERTS -> DisastersScreen()
+                    DistribaDestination.SUPPLIES -> ReliefLearningScreen()
                     DistribaDestination.PROFILE -> ProfileScreen(
                         session = session,
                         onLogout = onLogout

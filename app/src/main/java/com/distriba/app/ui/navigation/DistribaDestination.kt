@@ -15,7 +15,7 @@ enum class DistribaDestination(
 ) {
     HOME("home", "Home", Icons.Filled.Home),
     ALERTS("alerts", "Disasters", Icons.Filled.NotificationsActive),
-    SUPPLIES("supplies", "Supplies", Icons.Filled.Inventory2),
+    SUPPLIES("supplies", "Relief", Icons.Filled.Inventory2),
     CENTERS("centers", "Centers", Icons.Filled.LocationOn),
     PROFILE("profile", "Profile", Icons.Filled.Person)
 }
