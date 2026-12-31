@@ -1,0 +1,83 @@
+package com.distriba.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import com.distriba.app.ui.components.DistribaTopBar
+import com.distriba.app.ui.components.EmptyStateView
+import com.distriba.app.ui.navigation.DistribaDestination
+import com.distriba.app.ui.screens.HomeScreen
+import com.distriba.app.ui.theme.DistribaTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            DistribaTheme {
+                DistribaRoot()
+            }
+        }
+    }
+}
+
+@Composable
+private fun DistribaRoot() {
+    var selected by remember { mutableStateOf(DistribaDestination.HOME) }
+
+    Scaffold(
+        topBar = {
+            DistribaTopBar(
+                title = if (selected == DistribaDestination.HOME) "Distriba" else selected.label,
+                subtitle = if (selected == DistribaDestination.HOME) "Disaster Management & Relief" else null
+            )
+        },
+        bottomBar = {
+            NavigationBar {
+                DistribaDestination.entries.forEach { destination ->
+                    NavigationBarItem(
+                        selected = selected == destination,
+                        onClick = { selected = destination },
+                        icon = { Icon(destination.icon, contentDescription = destination.label) },
+                        label = { Text(destination.label) }
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            when (selected) {
+                DistribaDestination.HOME -> HomeScreen(
+                    onViewAlerts = { selected = DistribaDestination.ALERTS },
+                    onViewSupplies = { selected = DistribaDestination.SUPPLIES }
+                )
+                else -> EmptyStateView(
+                    icon = Icons.Filled.Build,
+                    title = "${selected.label} Module",
+                    description = "Ready to be built in the next step."
+                )
+            }
+        }
+    }
+}
