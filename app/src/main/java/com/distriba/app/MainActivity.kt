@@ -26,8 +26,11 @@ import com.distriba.app.ui.components.DistribaTopBar
 import com.distriba.app.ui.components.EmptyStateView
 import com.distriba.app.ui.navigation.DistribaDestination
 import com.distriba.app.ui.screens.HomeScreen
+import com.distriba.app.ui.screens.OnboardingScreen
 import com.distriba.app.ui.screens.SplashScreen
 import com.distriba.app.ui.theme.DistribaTheme
+
+private enum class AppStage { SPLASH, ONBOARDING, MAIN }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,16 +38,16 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             DistribaTheme {
-                var showSplash by remember { mutableStateOf(true) }
+                var stage by remember { mutableStateOf(AppStage.SPLASH) }
                 Crossfade(
-                    targetState = showSplash,
+                    targetState = stage,
                     animationSpec = tween(durationMillis = 400),
-                    label = "splashTransition"
-                ) { isSplash ->
-                    if (isSplash) {
-                        SplashScreen(onFinished = { showSplash = false })
-                    } else {
-                        DistribaRoot()
+                    label = "appStageTransition"
+                ) { current ->
+                    when (current) {
+                        AppStage.SPLASH -> SplashScreen(onFinished = { stage = AppStage.ONBOARDING })
+                        AppStage.ONBOARDING -> OnboardingScreen(onFinished = { stage = AppStage.MAIN })
+                        AppStage.MAIN -> DistribaRoot()
                     }
                 }
             }
