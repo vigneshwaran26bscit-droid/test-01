@@ -71,6 +71,7 @@ fun HomeScreen(
     onViewCenters: () -> Unit = {},
     onOpenGuide: () -> Unit = {},
     onOpenKit: () -> Unit = {},
+    onOpenQuiz: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val metrics = SampleData.metrics
@@ -98,8 +99,8 @@ fun HomeScreen(
             ) {
                 QuickActionTile("Alerts", Icons.Filled.NotificationsActive, onViewAlerts, Modifier.weight(1f))
                 QuickActionTile("Kit List", Icons.Filled.Inventory2, onOpenKit, Modifier.weight(1f))
+                QuickActionTile("Quiz", Icons.Filled.School, onOpenQuiz, Modifier.weight(1f))
                 QuickActionTile("Centers", Icons.Filled.LocationOn, onViewCenters, Modifier.weight(1f))
-                QuickActionTile("SOS Help", Icons.Filled.Call, onViewAlerts, Modifier.weight(1f))
             }
         }
 

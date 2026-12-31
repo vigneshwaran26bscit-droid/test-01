@@ -36,6 +36,7 @@ import com.distriba.app.ui.screens.HomeScreen
 import com.distriba.app.ui.screens.OnboardingScreen
 import com.distriba.app.ui.screens.PreparednessGuideScreen
 import com.distriba.app.ui.screens.ProfileScreen
+import com.distriba.app.ui.screens.QuizScreen
 import com.distriba.app.ui.screens.ReliefLearningScreen
 import com.distriba.app.ui.screens.SplashScreen
 import com.distriba.app.ui.theme.DistribaTheme
@@ -88,8 +89,9 @@ private fun DistribaRoot(
     var showGuide by remember { mutableStateOf(false) }
     var showKit by remember { mutableStateOf(false) }
     var showSteps by remember { mutableStateOf(false) }
+    var showQuiz by remember { mutableStateOf(false) }
 
-    val inSubScreen = showGuide || showKit || showSteps
+    val inSubScreen = showGuide || showKit || showSteps || showQuiz
 
     Scaffold(
         topBar = {
@@ -98,6 +100,7 @@ private fun DistribaRoot(
                     showGuide -> "Preparedness Guide"
                     showKit -> "Emergency Kit"
                     showSteps -> "Distribution Steps"
+                    showQuiz -> "Safety Quiz"
                     selected == DistribaDestination.HOME -> "Distriba"
                     else -> selected.label
                 },
@@ -108,6 +111,7 @@ private fun DistribaRoot(
                             showGuide = false
                             showKit = false
                             showSteps = false
+                            showQuiz = false
                         }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
@@ -124,6 +128,7 @@ private fun DistribaRoot(
                             showGuide = false
                             showKit = false
                             showSteps = false
+                            showQuiz = false
                             selected = destination
                         },
                         icon = { Icon(destination.icon, contentDescription = destination.label) },
@@ -142,6 +147,7 @@ private fun DistribaRoot(
                 showGuide -> PreparednessGuideScreen()
                 showKit -> EmergencyKitScreen()
                 showSteps -> DistributionStepsScreen()
+                showQuiz -> QuizScreen()
                 else -> when (selected) {
                     DistribaDestination.HOME -> HomeScreen(
                         userName = session.name.substringBefore(" "),
@@ -149,7 +155,8 @@ private fun DistribaRoot(
                         onViewSupplies = { selected = DistribaDestination.SUPPLIES },
                         onViewCenters = { selected = DistribaDestination.CENTERS },
                         onOpenGuide = { showGuide = true },
-                        onOpenKit = { showKit = true }
+                        onOpenKit = { showKit = true },
+                        onOpenQuiz = { showQuiz = true }
                     )
                     DistribaDestination.ALERTS -> DisastersScreen()
                     DistribaDestination.SUPPLIES -> ReliefLearningScreen(
