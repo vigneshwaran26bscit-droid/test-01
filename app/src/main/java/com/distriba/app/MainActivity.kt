@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -24,6 +26,7 @@ import com.distriba.app.ui.components.DistribaTopBar
 import com.distriba.app.ui.components.EmptyStateView
 import com.distriba.app.ui.navigation.DistribaDestination
 import com.distriba.app.ui.screens.HomeScreen
+import com.distriba.app.ui.screens.SplashScreen
 import com.distriba.app.ui.theme.DistribaTheme
 
 class MainActivity : ComponentActivity() {
@@ -32,7 +35,18 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             DistribaTheme {
-                DistribaRoot()
+                var showSplash by remember { mutableStateOf(true) }
+                Crossfade(
+                    targetState = showSplash,
+                    animationSpec = tween(durationMillis = 400),
+                    label = "splashTransition"
+                ) { isSplash ->
+                    if (isSplash) {
+                        SplashScreen(onFinished = { showSplash = false })
+                    } else {
+                        DistribaRoot()
+                    }
+                }
             }
         }
     }
@@ -46,7 +60,7 @@ private fun DistribaRoot() {
         topBar = {
             DistribaTopBar(
                 title = if (selected == DistribaDestination.HOME) "Distriba" else selected.label,
-                subtitle = if (selected == DistribaDestination.HOME) "Disaster Management & Relief" else null
+                subtitle = if (selected == DistribaDestination.HOME) "Learn, Prepare, Respond" else null
             )
         },
         bottomBar = {
