@@ -1,8 +1,10 @@
 package com.distriba.app.data.repository
 
+import com.distriba.app.data.model.ActivityType
 import com.distriba.app.data.model.AlertSeverity
 import com.distriba.app.data.model.DashboardMetrics
 import com.distriba.app.data.model.DisasterAlert
+import com.distriba.app.data.model.RecentActivity
 import com.distriba.app.data.model.ReliefCategory
 import com.distriba.app.data.model.ReliefCenter
 import com.distriba.app.data.model.SupplyItem
@@ -53,5 +55,36 @@ object SampleData {
         SupplyItem("SUP-01", "Clean Drinking Water", ReliefCategory.WATER, 4_200, "L", SupplyStatus.ADEQUATE),
         SupplyItem("SUP-02", "Emergency Ration Kits", ReliefCategory.FOOD, 320, "kits", SupplyStatus.LOW),
         SupplyItem("SUP-03", "First-Aid Trauma Packs", ReliefCategory.MEDICAL, 85, "packs", SupplyStatus.CRITICAL)
+    )
+
+    val recentActivities = listOf(
+        RecentActivity(
+            id = "ACT-01",
+            title = "Water shipment dispatched",
+            subtitle = "1,200L sent to Central Civic Hall",
+            timestamp = "18m ago",
+            type = ActivityType.DISTRIBUTION
+        ),
+        RecentActivity(
+            id = "ACT-02",
+            title = "Flood drill module completed",
+            subtitle = "Preparedness score increased to 78%",
+            timestamp = "1h ago",
+            type = ActivityType.LEARNING
+        ),
+        RecentActivity(
+            id = "ACT-03",
+            title = "Advisory updated for Sector B",
+            subtitle = "Shelter capacity confirmed open",
+            timestamp = "2h ago",
+            type = ActivityType.ALERT
+        ),
+        RecentActivity(
+            id = "ACT-04",
+            title = "Medical kits restock requested",
+            subtitle = "Priority dispatch flagged for approval",
+            timestamp = "4h ago",
+            type = ActivityType.EMERGENCY
+        )
     )
 }

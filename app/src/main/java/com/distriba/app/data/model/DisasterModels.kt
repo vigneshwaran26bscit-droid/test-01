@@ -55,5 +55,23 @@ data class DashboardMetrics(
     val activeAlerts: Int,
     val openCenters: Int,
     val familiesAssisted: Int,
-    val pendingDispatches: Int
+    val pendingDispatches: Int,
+    val preparednessScore: Int = 78,
+    val completedModules: Int = 7,
+    val totalModules: Int = 9
+)
+
+enum class ActivityType {
+    ALERT,
+    DISTRIBUTION,
+    LEARNING,
+    EMERGENCY
+}
+
+data class RecentActivity(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val timestamp: String,
+    val type: ActivityType
 )

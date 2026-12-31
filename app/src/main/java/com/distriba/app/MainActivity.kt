@@ -106,6 +106,7 @@ private fun DistribaRoot(
         ) {
             when (selected) {
                 DistribaDestination.HOME -> HomeScreen(
+                    userName = session.name.substringBefore(" "),
                     onViewAlerts = { selected = DistribaDestination.ALERTS },
                     onViewSupplies = { selected = DistribaDestination.SUPPLIES },
                     onViewCenters = { selected = DistribaDestination.CENTERS }
