@@ -72,6 +72,7 @@ fun HomeScreen(
     onOpenGuide: () -> Unit = {},
     onOpenKit: () -> Unit = {},
     onOpenQuiz: () -> Unit = {},
+    onOpenActivities: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val metrics = SampleData.metrics
@@ -145,6 +146,40 @@ fun HomeScreen(
         }
 
         // 5. Emergency Information Card
+        item {
+            SectionHeader(title = "Practice & Save Progress", actionLabel = "Activities", onActionClick = onOpenActivities)
+            Spacer(modifier = Modifier.height(6.dp))
+            DistribaCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenActivities) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconBadge(
+                        icon = Icons.Filled.CheckCircle,
+                        tint = BrandBlue,
+                        containerColor = BrandBlueSoft,
+                        size = 44.dp,
+                        iconSize = 22.dp
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Interactive Activities",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                        )
+                        Text(
+                            text = "Complete drills, myth checks, and relief planners with saved scores.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
+        // 6. Emergency Information Card
         item {
             SectionHeader(title = "Emergency Information", actionLabel = "Alerts", onActionClick = onViewAlerts)
             Spacer(modifier = Modifier.height(6.dp))
