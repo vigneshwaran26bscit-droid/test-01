@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.distriba.app.data.model.UserSession
+import com.distriba.app.data.repository.DistribaDatabase
 import com.distriba.app.ui.components.DistribaTopBar
 import com.distriba.app.ui.components.EmptyStateView
 import com.distriba.app.ui.navigation.DistribaDestination
@@ -37,6 +38,7 @@ import com.distriba.app.ui.screens.DistributionStepsScreen
 import com.distriba.app.ui.screens.EmergencyContactsScreen
 import com.distriba.app.ui.screens.EmergencyKitScreen
 import com.distriba.app.ui.screens.HomeScreen
+import com.distriba.app.ui.screens.NotificationsScreen
 import com.distriba.app.ui.screens.OnboardingScreen
 import com.distriba.app.ui.screens.PreparednessGuideScreen
 import com.distriba.app.ui.screens.ProfileScreen
@@ -44,6 +46,7 @@ import com.distriba.app.ui.screens.ProgressDashboardScreen
 import com.distriba.app.ui.screens.QuizScreen
 import com.distriba.app.ui.screens.ReliefLearningScreen
 import com.distriba.app.ui.screens.SplashScreen
+import com.distriba.app.ui.screens.VolunteerScreen
 import com.distriba.app.ui.theme.DistribaTheme
 
 private enum class AppStage { SPLASH, ONBOARDING, AUTH, MAIN }
@@ -54,8 +57,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             DistribaTheme {
+                val db = remember { DistribaDatabase.getInstance(this) }
                 var stage by remember { mutableStateOf(AppStage.SPLASH) }
-                var session by remember { mutableStateOf<UserSession?>(null) }
+                var session by remember { mutableStateOf<UserSession?>(db.getLastProfile()) }
 
                 Crossfade(
                     targetState = stage,
@@ -63,17 +67,24 @@ class MainActivity : ComponentActivity() {
                     label = "appStageTransition"
                 ) { current ->
                     when (current) {
-                        AppStage.SPLASH -> SplashScreen(onFinished = { stage = AppStage.ONBOARDING })
+                        AppStage.SPLASH -> SplashScreen(
+                            onFinished = {
+                                stage = if (session != null) AppStage.MAIN else AppStage.ONBOARDING
+                            }
+                        )
                         AppStage.ONBOARDING -> OnboardingScreen(onFinished = { stage = AppStage.AUTH })
                         AppStage.AUTH -> AuthScreen(
                             onAuthenticated = { user ->
+                                db.upsertProfile(user)
                                 session = user
                                 stage = AppStage.MAIN
                             }
                         )
                         AppStage.MAIN -> DistribaRoot(
                             session = session ?: UserSession("Guest Responder", "guest@distriba.local", true),
+                            onUpdateSession = { updated -> session = updated },
                             onLogout = {
+                                session?.let { db.deleteProfile(it.email) }
                                 session = null
                                 stage = AppStage.AUTH
                             }
@@ -88,6 +99,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun DistribaRoot(
     session: UserSession,
+    onUpdateSession: (UserSession) -> Unit,
     onLogout: () -> Unit
 ) {
     var selected by remember { mutableStateOf(DistribaDestination.HOME) }
@@ -99,8 +111,25 @@ private fun DistribaRoot(
     var showProgress by remember { mutableStateOf(false) }
     var showAchievements by remember { mutableStateOf(false) }
     var showAwareness by remember { mutableStateOf(false) }
+    var showVolunteer by remember { mutableStateOf(false) }
+    var showNotifications by remember { mutableStateOf(false) }
 
-    val inSubScreen = showGuide || showKit || showSteps || showQuiz || showActivities || showProgress || showAchievements || showAwareness
+    val inSubScreen = showGuide || showKit || showSteps || showQuiz ||
+        showActivities || showProgress || showAchievements || showAwareness ||
+        showVolunteer || showNotifications
+
+    fun clearSubScreens() {
+        showGuide = false
+        showKit = false
+        showSteps = false
+        showQuiz = false
+        showActivities = false
+        showProgress = false
+        showAchievements = false
+        showAwareness = false
+        showVolunteer = false
+        showNotifications = false
+    }
 
     Scaffold(
         topBar = {
@@ -114,22 +143,15 @@ private fun DistribaRoot(
                     showProgress -> "Progress Dashboard"
                     showAchievements -> "Achievements"
                     showAwareness -> "Disaster Awareness"
+                    showVolunteer -> "Volunteer Info"
+                    showNotifications -> "Notifications"
                     selected == DistribaDestination.HOME -> "Distriba"
                     else -> selected.label
                 },
                 subtitle = if (!inSubScreen && selected == DistribaDestination.HOME) "Learn, Prepare, Respond" else null,
                 navigationIcon = {
                     if (inSubScreen) {
-                        IconButton(onClick = {
-                            showGuide = false
-                            showKit = false
-                            showSteps = false
-                            showQuiz = false
-                            showActivities = false
-                            showProgress = false
-                            showAchievements = false
-                            showAwareness = false
-                        }) {
+                        IconButton(onClick = { clearSubScreens() }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     }
@@ -142,14 +164,7 @@ private fun DistribaRoot(
                     NavigationBarItem(
                         selected = !inSubScreen && selected == destination,
                         onClick = {
-                            showGuide = false
-                            showKit = false
-                            showSteps = false
-                            showQuiz = false
-                            showActivities = false
-                            showProgress = false
-                            showAchievements = false
-                            showAwareness = false
+                            clearSubScreens()
                             selected = destination
                         },
                         icon = { Icon(destination.icon, contentDescription = destination.label) },
@@ -173,6 +188,8 @@ private fun DistribaRoot(
                 showProgress -> ProgressDashboardScreen()
                 showAchievements -> AchievementsScreen(userName = session.name)
                 showAwareness -> AwarenessScreen()
+                showVolunteer -> VolunteerScreen()
+                showNotifications -> NotificationsScreen()
                 else -> when (selected) {
                     DistribaDestination.HOME -> HomeScreen(
                         userName = session.name.substringBefore(" "),
@@ -193,8 +210,11 @@ private fun DistribaRoot(
                     DistribaDestination.PROFILE -> ProfileScreen(
                         session = session,
                         onLogout = onLogout,
+                        onUpdateSession = onUpdateSession,
                         onOpenProgress = { showProgress = true },
-                        onOpenAchievements = { showAchievements = true }
+                        onOpenAchievements = { showAchievements = true },
+                        onOpenVolunteer = { showVolunteer = true },
+                        onOpenNotifications = { showNotifications = true }
                     )
                     else -> EmptyStateView(
                         icon = Icons.Filled.Build,

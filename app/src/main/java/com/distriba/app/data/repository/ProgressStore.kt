@@ -34,6 +34,10 @@ object ProgressStore {
             .putInt(KEY_LESSONS_DONE, done)
             .putInt(KEY_LESSONS_TOTAL, total)
             .apply()
+        val db = DistribaDatabase.getInstance(context)
+        for (i in 1..total) {
+            db.setLessonCompleted("lesson_$i", i <= done)
+        }
     }
 
     fun saveQuizResult(context: Context, scorePercent: Int) {
@@ -45,23 +49,28 @@ object ProgressStore {
             .putInt(KEY_QUIZ_LAST, scorePercent.coerceIn(0, 100))
             .putInt(KEY_QUIZ_ATTEMPTS, attempts)
             .apply()
+        DistribaDatabase.getInstance(context).recordQuizScore(scorePercent)
     }
 
     fun loadSnapshot(context: Context): Snapshot {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val actPrefs = context.getSharedPreferences(ACTIVITIES_PREFS, Context.MODE_PRIVATE)
+        val db = DistribaDatabase.getInstance(context)
+        val dbScores = db.getActivityScores()
         val scores = buildMap {
             activityKeys.forEach { key ->
-                val v = actPrefs.getInt(key, -1)
+                val v = dbScores[key] ?: actPrefs.getInt(key, -1)
                 if (v >= 0) put(key, v)
             }
         }
+        val (dbBest, dbLast, dbAttempts) = db.getQuizSummary()
+        val dbLessons = db.getCompletedLessonCount()
         return Snapshot(
-            lessonsDone = prefs.getInt(KEY_LESSONS_DONE, 1),
+            lessonsDone = if (dbLessons > 0) dbLessons else prefs.getInt(KEY_LESSONS_DONE, 1),
             lessonsTotal = prefs.getInt(KEY_LESSONS_TOTAL, 4),
-            quizBestPercent = prefs.getInt(KEY_QUIZ_BEST, 0),
-            quizLastPercent = prefs.getInt(KEY_QUIZ_LAST, 0),
-            quizAttempts = prefs.getInt(KEY_QUIZ_ATTEMPTS, 0),
+            quizBestPercent = maxOf(dbBest, prefs.getInt(KEY_QUIZ_BEST, 0)),
+            quizLastPercent = if (dbAttempts > 0) dbLast else prefs.getInt(KEY_QUIZ_LAST, 0),
+            quizAttempts = maxOf(dbAttempts, prefs.getInt(KEY_QUIZ_ATTEMPTS, 0)),
             activityScores = scores
         )
     }
@@ -69,5 +78,6 @@ object ProgressStore {
     fun clearAll(context: Context) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().clear().apply()
         context.getSharedPreferences(ACTIVITIES_PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        DistribaDatabase.getInstance(context).clearLearningData()
     }
 }

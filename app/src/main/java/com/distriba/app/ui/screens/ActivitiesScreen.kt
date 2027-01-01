@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.distriba.app.data.repository.DistribaDatabase
 import com.distriba.app.ui.components.DistribaCard
 import com.distriba.app.ui.components.IconBadge
 import com.distriba.app.ui.components.StatusChip
@@ -101,11 +102,13 @@ fun ActivitiesScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val db = remember { DistribaDatabase.getInstance(context) }
     val prefs = remember { context.getSharedPreferences("distriba_activities", Context.MODE_PRIVATE) }
     val savedScores = remember {
+        val dbScores = db.getActivityScores()
         mutableStateMapOf<String, Int>().apply {
             ActivityId.entries.forEach { act ->
-                val score = prefs.getInt(act.key, -1)
+                val score = dbScores[act.key] ?: prefs.getInt(act.key, -1)
                 if (score >= 0) put(act.key, score)
             }
         }
@@ -115,6 +118,7 @@ fun ActivitiesScreen(
     fun saveResult(activity: ActivityId, score: Int) {
         val clamped = score.coerceIn(0, 100)
         prefs.edit().putInt(activity.key, clamped).apply()
+        db.saveActivityScore(activity.key, clamped)
         savedScores[activity.key] = clamped
         activeActivity = null
     }
