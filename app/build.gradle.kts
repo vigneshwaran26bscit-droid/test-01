@@ -20,9 +20,19 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("distriba-release.jks")
+            storePassword = System.getenv("DISTRIBA_STORE_PASS") ?: "distriba2027"
+            keyAlias = System.getenv("DISTRIBA_KEY_ALIAS") ?: "distriba"
+            keyPassword = System.getenv("DISTRIBA_KEY_PASS") ?: "distriba2027"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

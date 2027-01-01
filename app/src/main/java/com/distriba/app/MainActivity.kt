@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Build
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
@@ -27,7 +26,6 @@ import androidx.compose.ui.Modifier
 import com.distriba.app.data.model.UserSession
 import com.distriba.app.data.repository.DistribaDatabase
 import com.distriba.app.ui.components.DistribaTopBar
-import com.distriba.app.ui.components.EmptyStateView
 import com.distriba.app.ui.navigation.DistribaDestination
 import com.distriba.app.ui.screens.AchievementsScreen
 import com.distriba.app.ui.screens.ActivitiesScreen
@@ -38,6 +36,7 @@ import com.distriba.app.ui.screens.DistributionStepsScreen
 import com.distriba.app.ui.screens.EmergencyContactsScreen
 import com.distriba.app.ui.screens.EmergencyKitScreen
 import com.distriba.app.ui.screens.HomeScreen
+import com.distriba.app.ui.screens.LearnHubScreen
 import com.distriba.app.ui.screens.NotificationsScreen
 import com.distriba.app.ui.screens.OnboardingScreen
 import com.distriba.app.ui.screens.PreparednessGuideScreen
@@ -51,6 +50,21 @@ import com.distriba.app.ui.theme.DistribaTheme
 
 private enum class AppStage { SPLASH, ONBOARDING, AUTH, MAIN }
 
+private enum class SubScreen(val title: String) {
+    NONE(""),
+    DISASTERS("Disaster Categories"),
+    GUIDE("Preparedness Guide"),
+    KIT("Emergency Kit"),
+    RELIEF_LEARNING("Relief Learning"),
+    STEPS("Distribution Steps"),
+    QUIZ("Safety Quiz"),
+    AWARENESS("Disaster Awareness"),
+    CONTACTS("Emergency Contacts"),
+    VOLUNTEER("Volunteer Info"),
+    ACHIEVEMENTS("Achievements"),
+    NOTIFICATIONS("Notifications")
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,7 +77,7 @@ class MainActivity : ComponentActivity() {
 
                 Crossfade(
                     targetState = stage,
-                    animationSpec = tween(durationMillis = 400),
+                    animationSpec = tween(durationMillis = 380),
                     label = "appStageTransition"
                 ) { current ->
                     when (current) {
@@ -103,55 +117,22 @@ private fun DistribaRoot(
     onLogout: () -> Unit
 ) {
     var selected by remember { mutableStateOf(DistribaDestination.HOME) }
-    var showGuide by remember { mutableStateOf(false) }
-    var showKit by remember { mutableStateOf(false) }
-    var showSteps by remember { mutableStateOf(false) }
-    var showQuiz by remember { mutableStateOf(false) }
-    var showActivities by remember { mutableStateOf(false) }
-    var showProgress by remember { mutableStateOf(false) }
-    var showAchievements by remember { mutableStateOf(false) }
-    var showAwareness by remember { mutableStateOf(false) }
-    var showVolunteer by remember { mutableStateOf(false) }
-    var showNotifications by remember { mutableStateOf(false) }
+    var subScreen by remember { mutableStateOf(SubScreen.NONE) }
 
-    val inSubScreen = showGuide || showKit || showSteps || showQuiz ||
-        showActivities || showProgress || showAchievements || showAwareness ||
-        showVolunteer || showNotifications
-
-    fun clearSubScreens() {
-        showGuide = false
-        showKit = false
-        showSteps = false
-        showQuiz = false
-        showActivities = false
-        showProgress = false
-        showAchievements = false
-        showAwareness = false
-        showVolunteer = false
-        showNotifications = false
-    }
+    val inSubScreen = subScreen != SubScreen.NONE
 
     Scaffold(
         topBar = {
             DistribaTopBar(
                 title = when {
-                    showGuide -> "Preparedness Guide"
-                    showKit -> "Emergency Kit"
-                    showSteps -> "Distribution Steps"
-                    showQuiz -> "Safety Quiz"
-                    showActivities -> "Activities"
-                    showProgress -> "Progress Dashboard"
-                    showAchievements -> "Achievements"
-                    showAwareness -> "Disaster Awareness"
-                    showVolunteer -> "Volunteer Info"
-                    showNotifications -> "Notifications"
+                    inSubScreen -> subScreen.title
                     selected == DistribaDestination.HOME -> "Distriba"
                     else -> selected.label
                 },
                 subtitle = if (!inSubScreen && selected == DistribaDestination.HOME) "Learn, Prepare, Respond" else null,
                 navigationIcon = {
                     if (inSubScreen) {
-                        IconButton(onClick = { clearSubScreens() }) {
+                        IconButton(onClick = { subScreen = SubScreen.NONE }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     }
@@ -164,7 +145,7 @@ private fun DistribaRoot(
                     NavigationBarItem(
                         selected = !inSubScreen && selected == destination,
                         onClick = {
-                            clearSubScreens()
+                            subScreen = SubScreen.NONE
                             selected = destination
                         },
                         icon = { Icon(destination.icon, contentDescription = destination.label) },
@@ -179,48 +160,60 @@ private fun DistribaRoot(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            when {
-                showGuide -> PreparednessGuideScreen()
-                showKit -> EmergencyKitScreen()
-                showSteps -> DistributionStepsScreen()
-                showQuiz -> QuizScreen()
-                showActivities -> ActivitiesScreen()
-                showProgress -> ProgressDashboardScreen()
-                showAchievements -> AchievementsScreen(userName = session.name)
-                showAwareness -> AwarenessScreen()
-                showVolunteer -> VolunteerScreen()
-                showNotifications -> NotificationsScreen()
-                else -> when (selected) {
-                    DistribaDestination.HOME -> HomeScreen(
-                        userName = session.name.substringBefore(" "),
-                        onViewAlerts = { selected = DistribaDestination.ALERTS },
-                        onViewSupplies = { selected = DistribaDestination.SUPPLIES },
-                        onViewCenters = { selected = DistribaDestination.CENTERS },
-                        onOpenGuide = { showGuide = true },
-                        onOpenKit = { showKit = true },
-                        onOpenQuiz = { showQuiz = true },
-                        onOpenActivities = { showActivities = true },
-                        onOpenAwareness = { showAwareness = true }
+            Crossfade(
+                targetState = Pair(selected, subScreen),
+                animationSpec = tween(durationMillis = 220),
+                label = "screenTransition"
+            ) { (tab, sub) ->
+                when (sub) {
+                    SubScreen.DISASTERS -> DisastersScreen()
+                    SubScreen.GUIDE -> PreparednessGuideScreen()
+                    SubScreen.KIT -> EmergencyKitScreen()
+                    SubScreen.RELIEF_LEARNING -> ReliefLearningScreen(
+                        onOpenSteps = { subScreen = SubScreen.STEPS }
                     )
-                    DistribaDestination.ALERTS -> DisastersScreen()
-                    DistribaDestination.SUPPLIES -> ReliefLearningScreen(
-                        onOpenSteps = { showSteps = true }
-                    )
-                    DistribaDestination.CENTERS -> EmergencyContactsScreen()
-                    DistribaDestination.PROFILE -> ProfileScreen(
-                        session = session,
-                        onLogout = onLogout,
-                        onUpdateSession = onUpdateSession,
-                        onOpenProgress = { showProgress = true },
-                        onOpenAchievements = { showAchievements = true },
-                        onOpenVolunteer = { showVolunteer = true },
-                        onOpenNotifications = { showNotifications = true }
-                    )
-                    else -> EmptyStateView(
-                        icon = Icons.Filled.Build,
-                        title = "${selected.label} Module",
-                        description = "Ready to be built in the next step."
-                    )
+                    SubScreen.STEPS -> DistributionStepsScreen()
+                    SubScreen.QUIZ -> QuizScreen()
+                    SubScreen.AWARENESS -> AwarenessScreen()
+                    SubScreen.CONTACTS -> EmergencyContactsScreen()
+                    SubScreen.VOLUNTEER -> VolunteerScreen()
+                    SubScreen.ACHIEVEMENTS -> AchievementsScreen(userName = session.name)
+                    SubScreen.NOTIFICATIONS -> NotificationsScreen()
+                    SubScreen.NONE -> when (tab) {
+                        DistribaDestination.HOME -> HomeScreen(
+                            userName = session.name.substringBefore(" "),
+                            onViewAlerts = { subScreen = SubScreen.DISASTERS },
+                            onViewSupplies = { subScreen = SubScreen.RELIEF_LEARNING },
+                            onViewCenters = { subScreen = SubScreen.CONTACTS },
+                            onOpenGuide = { subScreen = SubScreen.GUIDE },
+                            onOpenKit = { subScreen = SubScreen.KIT },
+                            onOpenQuiz = { subScreen = SubScreen.QUIZ },
+                            onOpenActivities = { selected = DistribaDestination.ACTIVITIES },
+                            onOpenAwareness = { subScreen = SubScreen.AWARENESS }
+                        )
+                        DistribaDestination.LEARN -> LearnHubScreen(
+                            onOpenDisasters = { subScreen = SubScreen.DISASTERS },
+                            onOpenGuide = { subScreen = SubScreen.GUIDE },
+                            onOpenKit = { subScreen = SubScreen.KIT },
+                            onOpenReliefLearning = { subScreen = SubScreen.RELIEF_LEARNING },
+                            onOpenSteps = { subScreen = SubScreen.STEPS },
+                            onOpenQuiz = { subScreen = SubScreen.QUIZ },
+                            onOpenAwareness = { subScreen = SubScreen.AWARENESS },
+                            onOpenContacts = { subScreen = SubScreen.CONTACTS },
+                            onOpenVolunteer = { subScreen = SubScreen.VOLUNTEER }
+                        )
+                        DistribaDestination.ACTIVITIES -> ActivitiesScreen()
+                        DistribaDestination.PROGRESS -> ProgressDashboardScreen()
+                        DistribaDestination.PROFILE -> ProfileScreen(
+                            session = session,
+                            onLogout = onLogout,
+                            onUpdateSession = onUpdateSession,
+                            onOpenProgress = { selected = DistribaDestination.PROGRESS },
+                            onOpenAchievements = { subScreen = SubScreen.ACHIEVEMENTS },
+                            onOpenVolunteer = { subScreen = SubScreen.VOLUNTEER },
+                            onOpenNotifications = { subScreen = SubScreen.NOTIFICATIONS }
+                        )
+                    }
                 }
             }
         }
