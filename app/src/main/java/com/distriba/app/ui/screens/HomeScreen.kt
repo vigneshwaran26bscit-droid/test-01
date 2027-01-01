@@ -73,6 +73,7 @@ fun HomeScreen(
     onOpenKit: () -> Unit = {},
     onOpenQuiz: () -> Unit = {},
     onOpenActivities: () -> Unit = {},
+    onOpenAwareness: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val metrics = SampleData.metrics
@@ -181,9 +182,9 @@ fun HomeScreen(
 
         // 6. Emergency Information Card
         item {
-            SectionHeader(title = "Emergency Information", actionLabel = "Alerts", onActionClick = onViewAlerts)
+            SectionHeader(title = "Emergency Information", actionLabel = "Updates", onActionClick = onOpenAwareness)
             Spacer(modifier = Modifier.height(6.dp))
-            EmergencyInfoCard(onViewAlerts = onViewAlerts)
+            EmergencyInfoCard(onViewAlerts = onOpenAwareness)
         }
 
         // 6. Recent Activities

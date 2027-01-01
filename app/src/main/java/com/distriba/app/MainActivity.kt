@@ -31,6 +31,7 @@ import com.distriba.app.ui.navigation.DistribaDestination
 import com.distriba.app.ui.screens.AchievementsScreen
 import com.distriba.app.ui.screens.ActivitiesScreen
 import com.distriba.app.ui.screens.AuthScreen
+import com.distriba.app.ui.screens.AwarenessScreen
 import com.distriba.app.ui.screens.DisastersScreen
 import com.distriba.app.ui.screens.DistributionStepsScreen
 import com.distriba.app.ui.screens.EmergencyContactsScreen
@@ -97,8 +98,9 @@ private fun DistribaRoot(
     var showActivities by remember { mutableStateOf(false) }
     var showProgress by remember { mutableStateOf(false) }
     var showAchievements by remember { mutableStateOf(false) }
+    var showAwareness by remember { mutableStateOf(false) }
 
-    val inSubScreen = showGuide || showKit || showSteps || showQuiz || showActivities || showProgress || showAchievements
+    val inSubScreen = showGuide || showKit || showSteps || showQuiz || showActivities || showProgress || showAchievements || showAwareness
 
     Scaffold(
         topBar = {
@@ -111,6 +113,7 @@ private fun DistribaRoot(
                     showActivities -> "Activities"
                     showProgress -> "Progress Dashboard"
                     showAchievements -> "Achievements"
+                    showAwareness -> "Disaster Awareness"
                     selected == DistribaDestination.HOME -> "Distriba"
                     else -> selected.label
                 },
@@ -125,6 +128,7 @@ private fun DistribaRoot(
                             showActivities = false
                             showProgress = false
                             showAchievements = false
+                            showAwareness = false
                         }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
@@ -145,6 +149,7 @@ private fun DistribaRoot(
                             showActivities = false
                             showProgress = false
                             showAchievements = false
+                            showAwareness = false
                             selected = destination
                         },
                         icon = { Icon(destination.icon, contentDescription = destination.label) },
@@ -167,6 +172,7 @@ private fun DistribaRoot(
                 showActivities -> ActivitiesScreen()
                 showProgress -> ProgressDashboardScreen()
                 showAchievements -> AchievementsScreen(userName = session.name)
+                showAwareness -> AwarenessScreen()
                 else -> when (selected) {
                     DistribaDestination.HOME -> HomeScreen(
                         userName = session.name.substringBefore(" "),
@@ -176,7 +182,8 @@ private fun DistribaRoot(
                         onOpenGuide = { showGuide = true },
                         onOpenKit = { showKit = true },
                         onOpenQuiz = { showQuiz = true },
-                        onOpenActivities = { showActivities = true }
+                        onOpenActivities = { showActivities = true },
+                        onOpenAwareness = { showAwareness = true }
                     )
                     DistribaDestination.ALERTS -> DisastersScreen()
                     DistribaDestination.SUPPLIES -> ReliefLearningScreen(
